@@ -23,6 +23,9 @@
         <activity android:name=".SignUpActivity" />
         <activity android:name=".MainActivity" />
         <activity android:name=".HistoryActivity" />
+        <activity android:name=".TipsActivity" />
+        <activity android:name=".AddExpenseActivity" />
+        <activity android:name=".AddIncomeActivity" />
     </application>
 
 </manifest>

@@ -22,6 +22,15 @@ public class MainActivity extends AppCompatActivity {
             if (itemId == R.id.nav_history) {
                 startActivity(new Intent(MainActivity.this, HistoryActivity.class));
                 return true;
+            } else if (itemId == R.id.nav_tips) {
+                startActivity(new Intent(MainActivity.this, TipsActivity.class));
+                return true;
+            } else if (itemId == R.id.nav_add_expense) {
+                startActivity(new Intent(MainActivity.this, AddExpenseActivity.class));
+                return true;
+            } else if (itemId == R.id.nav_add_income) {
+                startActivity(new Intent(MainActivity.this, AddIncomeActivity.class));
+                return true;
             }
             return itemId == R.id.nav_home;
         });

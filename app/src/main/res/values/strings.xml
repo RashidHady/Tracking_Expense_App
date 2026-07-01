@@ -46,4 +46,31 @@
     <!-- History Screen -->
     <string name="expense_history">Expense History</string>
     <string name="search_expense">Search expense</string>
+
+    <!-- Tips Screen -->
+    <string name="financial_tips">Financial Tips</string>
+    <string name="todays_tip">Today\'s Tip</string>
+    <string name="tip_content">Save first, then spend what is left.</string>
+    <string name="motivation">Motivation</string>
+    <string name="motivation_content">The goal is not to be rich, the goal is to be financially free.</string>
+    <!-- Add Income Screen -->
+    <string name="add_income">Add Income</string>
+    <string name="income_source">Income Source</string>
+    <string name="enter_income_source">Enter income source</string>
+    <string name="amount_tzs">Amount (TZS)</string>
+    <string name="enter_amount">Enter amount</string>
+    <string name="date">Date</string>
+    <string name="location">Location</string>
+    <string name="enter_location">Dar es Salaam</string>
+    <string name="notes_optional">Notes (Optional)</string>
+    <string name="enter_notes">Enter notes</string>
+    <string name="save_income">SAVE INCOME</string>
+
+    <!-- Add Expense Screen -->
+    <string name="add_expense">Add Expense</string>
+    <string name="expense_category">Expense Category</string>
+    <string name="enter_expense_category">Enter expense category</string>
+    <string name="save_expense">SAVE EXPENSE</string>
+    <string name="desc_back">Back</string>
+    <string name="desc_save">Save</string>
 </resources>

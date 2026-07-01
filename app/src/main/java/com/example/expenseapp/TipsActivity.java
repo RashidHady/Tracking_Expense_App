@@ -28,6 +28,14 @@ public class TipsActivity extends AppCompatActivity {
                 Intent intent = new Intent(TipsActivity.this, HistoryActivity.class);
                 startActivity(intent);
                 return true;
+            } else if (itemId == R.id.nav_add_expense) {
+                Intent intent = new Intent(TipsActivity.this, AddExpenseActivity.class);
+                startActivity(intent);
+                return true;
+            } else if (itemId == R.id.nav_add_income) {
+                Intent intent = new Intent(TipsActivity.this, AddIncomeActivity.class);
+                startActivity(intent);
+                return true;
             }
             return itemId == R.id.nav_tips;
         });

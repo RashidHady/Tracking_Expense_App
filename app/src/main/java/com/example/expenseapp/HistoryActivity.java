@@ -29,6 +29,15 @@ public class HistoryActivity extends AppCompatActivity {
                 intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
                 startActivity(intent);
                 return true;
+            } else if (itemId == R.id.nav_tips) {
+                startActivity(new Intent(HistoryActivity.this, TipsActivity.class));
+                return true;
+            } else if (itemId == R.id.nav_add_expense) {
+                startActivity(new Intent(HistoryActivity.this, AddExpenseActivity.class));
+                return true;
+            } else if (itemId == R.id.nav_add_income) {
+                startActivity(new Intent(HistoryActivity.this, AddIncomeActivity.class));
+                return true;
             }
             return itemId == R.id.nav_history;
         });
