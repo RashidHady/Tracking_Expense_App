@@ -16,7 +16,9 @@ public class SplashActivity extends AppCompatActivity {
         setContentView(R.layout.activity_splash);
 
         new Handler().postDelayed(() -> {
-            Intent intent = new Intent(SplashActivity.this, LoginActivity.class);
+            Class<?> destination = new SessionManager(this).isLoggedIn()
+                    ? MainActivity.class : LoginActivity.class;
+            Intent intent = new Intent(SplashActivity.this, destination);
             startActivity(intent);
             finish();
         }, 3000);

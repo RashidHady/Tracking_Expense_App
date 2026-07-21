@@ -161,7 +161,7 @@
                     android:id="@+id/dateEt"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="20 May 2026"
+                    android:text=""
                     android:clickable="true"
                     android:focusable="false"
                     android:inputType="none" />
@@ -201,6 +201,7 @@
                     app:layout_constraintTop_toTopOf="parent">
 
                     <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/locationEt"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/enter_location"
@@ -213,6 +214,7 @@
                     android:layout_height="wrap_content"
                     android:backgroundTint="@color/primary_green"
                     android:src="@drawable/ic_target"
+                    android:contentDescription="@string/desc_location_target"
                     app:fabSize="mini"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"

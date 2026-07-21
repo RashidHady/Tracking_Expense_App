@@ -21,6 +21,7 @@
             android:layout_height="48dp"
             android:padding="8dp"
             android:src="@drawable/ic_salary"
+            android:contentDescription="@string/desc_transaction_icon"
             android:background="@drawable/bg_icon_salary"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -28,23 +29,30 @@
 
         <TextView
             android:id="@+id/itemName"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:text="Salary"
+            android:text=""
             android:textColor="@color/black"
             android:textStyle="bold"
             android:textSize="16sp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:layout_marginEnd="8dp"
+            app:layout_constraintEnd_toStartOf="@id/itemAmount"
             app:layout_constraintStart_toEndOf="@id/itemIcon"
             app:layout_constraintTop_toTopOf="@id/itemIcon" />
 
         <TextView
             android:id="@+id/itemDate"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="20 May 2026, 09:00 AM"
+            android:text=""
             android:textColor="#888888"
             android:textSize="12sp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            app:layout_constraintEnd_toStartOf="@id/itemAmount"
             app:layout_constraintBottom_toBottomOf="@id/itemIcon"
             app:layout_constraintStart_toStartOf="@id/itemName" />
 
@@ -52,7 +60,7 @@
             android:id="@+id/itemAmount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="+ TZS 200,000"
+            android:text=""
             android:textColor="@color/income_green"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="parent"

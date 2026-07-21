@@ -29,7 +29,7 @@
     <string name="already_have_account">Already have an account? </string>
 
     <!-- Home Screen -->
-    <string name="hello_rashid">Hello, Rashid</string>
+    <string name="hello_user">Hello, %1$s</string>
     <string name="track_expenses_desc">Track your expenses and\ngrow your savings</string>
     <string name="total_balance">Total Balance</string>
     <string name="income_expense">(Income - Expense)</string>
@@ -44,8 +44,16 @@
     <string name="nav_tips">Tips</string>
 
     <!-- History Screen -->
-    <string name="expense_history">Expense History</string>
+    <string name="expense_history">Transaction History</string>
     <string name="search_expense">Search expense</string>
+    <string name="search_transactions">Search transactions</string>
+    <string name="no_transactions">No transactions found</string>
+    <string name="zero_tzs">TZS 0</string>
+    <string name="income_amount">+ TZS %1$s</string>
+    <string name="expense_amount">- TZS %1$s</string>
+    <string name="desc_filter">Filter transactions</string>
+    <string name="desc_transaction_icon">Transaction category</string>
+    <string name="desc_location_target">Select location</string>
 
     <!-- Tips Screen -->
     <string name="financial_tips">Financial Tips</string>

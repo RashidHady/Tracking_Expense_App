@@ -10,28 +10,86 @@ import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
+import android.util.Patterns;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class SignUpActivity extends AppCompatActivity {
 
+    private DatabaseHelper dbHelper;
+    private EditText nameEditText;
+    private EditText emailEditText;
+    private EditText passwordEditText;
+    private EditText confirmPasswordEditText;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_sign_up);
 
+        dbHelper = new DatabaseHelper(this);
+        nameEditText = findViewById(R.id.nameEditText);
+        emailEditText = findViewById(R.id.emailEditText);
+        passwordEditText = findViewById(R.id.passwordEditText);
+        confirmPasswordEditText = findViewById(R.id.confirmPasswordEditText);
+
         Button signUpButton = findViewById(R.id.signUpButton);
         TextView loginText = findViewById(R.id.loginText);
 
-        signUpButton.setOnClickListener(v -> {
-            Intent intent = new Intent(SignUpActivity.this, LoginActivity.class);
-            startActivity(intent);
-            finish();
-        });
+        signUpButton.setOnClickListener(v -> createAccount());
 
         setupLoginText(loginText);
+    }
+
+    private void createAccount() {
+        String name = nameEditText.getText().toString().trim();
+        String email = emailEditText.getText().toString().trim();
+        String password = passwordEditText.getText().toString();
+        String confirmPassword = confirmPasswordEditText.getText().toString();
+
+        if (name.isEmpty()) {
+            nameEditText.setError("Enter your full name");
+            nameEditText.requestFocus();
+            return;
+        }
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            emailEditText.setError("Enter a valid email address");
+            emailEditText.requestFocus();
+            return;
+        }
+        if (password.length() < 6) {
+            passwordEditText.setError("Password must contain at least 6 characters");
+            passwordEditText.requestFocus();
+            return;
+        }
+        if (!password.equals(confirmPassword)) {
+            confirmPasswordEditText.setError("Passwords do not match");
+            confirmPasswordEditText.requestFocus();
+            return;
+        }
+        if (dbHelper.emailExists(email)) {
+            emailEditText.setError("An account with this email already exists");
+            emailEditText.requestFocus();
+            return;
+        }
+
+        User user = new User(name, email, password);
+        long newUserId = dbHelper.insertUser(user);
+        if (newUserId == -1) {
+            Toast.makeText(this, "Could not create account", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Toast.makeText(this, "Account created. Please log in.", Toast.LENGTH_SHORT).show();
+        Intent intent = new Intent(this, LoginActivity.class);
+        intent.putExtra("email", email);
+        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        startActivity(intent);
+        finish();
     }
 
     private void setupLoginText(TextView loginText) {
@@ -59,5 +117,11 @@ public class SignUpActivity extends AppCompatActivity {
         loginText.setText(spannableString);
         loginText.setMovementMethod(LinkMovementMethod.getInstance());
         loginText.setHighlightColor(Color.TRANSPARENT);
+    }
+
+    @Override
+    protected void onDestroy() {
+        dbHelper.close();
+        super.onDestroy();
     }
 }
