@@ -1,0 +1,4 @@
+- `[x]` Update `ic_launcher_background.xml` with app branding colors
+- `[x]` Update `ic_launcher_foreground.xml` with a money-themed icon
+- `[x]` Verify adaptive icon in `mipmap-anydpi-v26`
+- `[ ]` Deploy and verify on device (Skipped: No device available)
