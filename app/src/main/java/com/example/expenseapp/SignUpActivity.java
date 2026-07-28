@@ -25,6 +25,7 @@ public class SignUpActivity extends AppCompatActivity {
     private EditText emailEditText;
     private EditText passwordEditText;
     private EditText confirmPasswordEditText;
+    private Button signUpButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,7 +38,7 @@ public class SignUpActivity extends AppCompatActivity {
         passwordEditText = findViewById(R.id.passwordEditText);
         confirmPasswordEditText = findViewById(R.id.confirmPasswordEditText);
 
-        Button signUpButton = findViewById(R.id.signUpButton);
+        signUpButton = findViewById(R.id.signUpButton);
         TextView loginText = findViewById(R.id.loginText);
 
         signUpButton.setOnClickListener(v -> createAccount());
@@ -77,6 +78,29 @@ public class SignUpActivity extends AppCompatActivity {
             return;
         }
 
+        if (FirebaseAuthGateway.isConfigured(this)) {
+            signUpButton.setEnabled(false);
+            FirebaseAuthGateway.createAccount(this, name, email, password,
+                    new FirebaseAuthGateway.Callback() {
+                        @Override
+                        public void onSuccess() {
+                            signUpButton.setEnabled(true);
+                            saveLocalAccount(name, email, password);
+                        }
+
+                        @Override
+                        public void onFailure(String message) {
+                            signUpButton.setEnabled(true);
+                            Toast.makeText(SignUpActivity.this, message, Toast.LENGTH_LONG).show();
+                        }
+                    });
+            return;
+        }
+
+        saveLocalAccount(name, email, password);
+    }
+
+    private void saveLocalAccount(String name, String email, String password) {
         User user = new User(name, email, password);
         long newUserId = dbHelper.insertUser(user);
         if (newUserId == -1) {
@@ -84,7 +108,7 @@ public class SignUpActivity extends AppCompatActivity {
             return;
         }
 
-        Toast.makeText(this, "Account created. Please log in.", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.account_created, Toast.LENGTH_SHORT).show();
         Intent intent = new Intent(this, LoginActivity.class);
         intent.putExtra("email", email);
         intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);

@@ -22,6 +22,7 @@ public class LoginActivity extends AppCompatActivity {
     private DatabaseHelper dbHelper;
     private EditText emailEditText;
     private EditText passwordEditText;
+    private Button loginButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,7 +38,7 @@ public class LoginActivity extends AppCompatActivity {
             emailEditText.setText(emailFromSignUp);
         }
 
-        Button loginButton = findViewById(R.id.loginButton);
+        loginButton = findViewById(R.id.loginButton);
         TextView signUpText = findViewById(R.id.signUpText);
 
         loginButton.setOnClickListener(v -> login());
@@ -60,12 +61,53 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
+        if (FirebaseAuthGateway.isConfigured(this)) {
+            loginButton.setEnabled(false);
+            FirebaseAuthGateway.signIn(this, email, password, new FirebaseAuthGateway.Callback() {
+                @Override
+                public void onSuccess() {
+                    loginButton.setEnabled(true);
+                    completeFirebaseLogin(email, password);
+                }
+
+                @Override
+                public void onFailure(String message) {
+                    loginButton.setEnabled(true);
+                    Toast.makeText(LoginActivity.this, message, Toast.LENGTH_LONG).show();
+                }
+            });
+            return;
+        }
+
         User user = dbHelper.authenticateUser(email, password);
         if (user == null) {
             Toast.makeText(this, "Incorrect email or password", Toast.LENGTH_SHORT).show();
             return;
         }
 
+        openHome(user);
+    }
+
+    private void completeFirebaseLogin(String email, String password) {
+        User user = dbHelper.getUserByEmail(email);
+        if (user == null) {
+            String name = FirebaseAuthGateway.getDisplayName();
+            if (name == null || name.trim().isEmpty()) {
+                int at = email.indexOf('@');
+                name = at > 0 ? email.substring(0, at) : "User";
+            }
+            user = new User(name, email, password);
+            long id = dbHelper.insertUser(user);
+            if (id == -1) {
+                Toast.makeText(this, R.string.auth_failed, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            user.setId(id);
+        }
+        openHome(user);
+    }
+
+    private void openHome(User user) {
         new SessionManager(this).saveUser(user);
         Intent intent = new Intent(this, MainActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

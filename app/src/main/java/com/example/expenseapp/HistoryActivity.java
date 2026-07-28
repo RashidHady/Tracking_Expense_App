@@ -12,6 +12,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
@@ -125,8 +126,38 @@ public class HistoryActivity extends AppCompatActivity {
         for (Transaction transaction : transactions) {
             View item = inflater.inflate(R.layout.item_history, historyContainer, false);
             bindTransaction(item, transaction);
+            item.setOnClickListener(v -> editTransaction(transaction));
+            item.setOnLongClickListener(v -> {
+                confirmDelete(transaction);
+                return true;
+            });
             historyContainer.addView(item);
         }
+    }
+
+    private void editTransaction(Transaction transaction) {
+        Class<?> activityClass = TransactionContract.TransactionEntry.TYPE_INCOME
+                .equals(transaction.getType())
+                ? AddIncomeActivity.class : AddExpenseActivity.class;
+        Intent intent = new Intent(this, activityClass);
+        intent.putExtra(AddExpenseActivity.EXTRA_TRANSACTION_ID, transaction.getId());
+        startActivity(intent);
+    }
+
+    private void confirmDelete(Transaction transaction) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.delete_transaction)
+                .setMessage(getString(R.string.delete_transaction_question, transaction.getTitle()))
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.delete, (dialog, which) -> {
+                    if (dbHelper.deleteTransaction(transaction.getId(),
+                            sessionManager.getUserId())) {
+                        Toast.makeText(this, R.string.transaction_deleted,
+                                Toast.LENGTH_SHORT).show();
+                        loadTransactions();
+                    }
+                })
+                .show();
     }
 
     private void bindTransaction(View item, Transaction transaction) {

@@ -35,6 +35,10 @@
     <string name="income_expense">(Income - Expense)</string>
     <string name="total_income">Total Income</string>
     <string name="total_expenses">Total Expenses</string>
+    <string name="open_menu">Open navigation menu</string>
+    <string name="logout">Log out</string>
+    <string name="logout_question">Log out of Expense Tracker?</string>
+    <string name="cancel">Cancel</string>
 
     <!-- Bottom Nav -->
     <string name="nav_home">Home</string>
@@ -61,6 +65,18 @@
     <string name="tip_content">Save first, then spend what is left.</string>
     <string name="motivation">Motivation</string>
     <string name="motivation_content">The goal is not to be rich, the goal is to be financially free.</string>
+    <string name="tip_loading">Loading today\'s motivation…</string>
+    <string name="tip_offline">Could not reach the tips service. Showing a saved tip.</string>
+    <string name="tip_author">— %1$s</string>
+    <string-array name="financial_tips">
+        <item>Record every expense, even the small ones.</item>
+        <item>Save first, then spend what is left.</item>
+        <item>Set a weekly spending limit and review it every Sunday.</item>
+        <item>Wait 24 hours before making an unplanned purchase.</item>
+        <item>Build an emergency fund one small deposit at a time.</item>
+        <item>Compare prices before buying and keep the difference.</item>
+        <item>Separate needs from wants before making your budget.</item>
+    </string-array>
     <!-- Add Income Screen -->
     <string name="add_income">Add Income</string>
     <string name="income_source">Income Source</string>
@@ -79,6 +95,23 @@
     <string name="expense_category">Expense Category</string>
     <string name="enter_expense_category">Enter expense category</string>
     <string name="save_expense">SAVE EXPENSE</string>
+    <string name="edit_expense">Edit Expense</string>
+    <string name="edit_income">Edit Income</string>
+    <string name="update_expense">UPDATE EXPENSE</string>
+    <string name="update_income">UPDATE INCOME</string>
+    <string name="transaction_updated">Transaction updated successfully</string>
+    <string name="delete_transaction">Delete transaction</string>
+    <string name="delete_transaction_question">Delete “%1$s”? This cannot be undone.</string>
+    <string name="delete">Delete</string>
+    <string name="transaction_deleted">Transaction deleted</string>
+    <string name="tap_edit_hold_delete">Tap a transaction to edit it. Press and hold to delete it.</string>
+    <string name="getting_location">Getting current location…</string>
+    <string name="location_permission_needed">Location permission is needed to capture your position.</string>
+    <string name="location_unavailable">Current location is unavailable. Check that location is enabled.</string>
+    <string name="location_coordinates">%1$.5f, %2$.5f</string>
+    <string name="firebase_local_mode">Firebase is not configured; using local account mode.</string>
+    <string name="account_created">Account created successfully.</string>
+    <string name="auth_failed">Authentication failed. Please try again.</string>
     <string name="desc_back">Back</string>
     <string name="desc_save">Save</string>
 </resources>

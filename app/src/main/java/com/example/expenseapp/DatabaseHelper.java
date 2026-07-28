@@ -103,6 +103,25 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
+    public User getUserByEmail(String email) {
+        try (Cursor cursor = getReadableDatabase().query(
+                UserEntry.TABLE_NAME,
+                new String[]{UserEntry._ID, UserEntry.COLUMN_NAME, UserEntry.COLUMN_EMAIL,
+                        UserEntry.COLUMN_PASSWORD},
+                UserEntry.COLUMN_EMAIL + " = ? COLLATE NOCASE",
+                new String[]{email}, null, null, null, "1")) {
+            if (!cursor.moveToFirst()) {
+                return null;
+            }
+            User user = new User(
+                    cursor.getString(cursor.getColumnIndexOrThrow(UserEntry.COLUMN_NAME)),
+                    cursor.getString(cursor.getColumnIndexOrThrow(UserEntry.COLUMN_EMAIL)),
+                    cursor.getString(cursor.getColumnIndexOrThrow(UserEntry.COLUMN_PASSWORD)));
+            user.setId(cursor.getLong(cursor.getColumnIndexOrThrow(UserEntry._ID)));
+            return user;
+        }
+    }
+
     public long insertTransaction(Transaction transaction) {
         ContentValues values = new ContentValues();
         values.put(TransactionEntry.COLUMN_USER_ID, transaction.getUserId());
@@ -114,6 +133,46 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(TransactionEntry.COLUMN_NOTES, transaction.getNotes());
         values.put(TransactionEntry.COLUMN_CREATED_AT, System.currentTimeMillis());
         return getWritableDatabase().insert(TransactionEntry.TABLE_NAME, null, values);
+    }
+
+    public Transaction getTransaction(long transactionId, long userId) {
+        String selection = TransactionEntry._ID + " = ? AND " +
+                TransactionEntry.COLUMN_USER_ID + " = ?";
+        try (Cursor cursor = getReadableDatabase().query(
+                TransactionEntry.TABLE_NAME, null, selection,
+                new String[]{String.valueOf(transactionId), String.valueOf(userId)},
+                null, null, null, "1")) {
+            if (!cursor.moveToFirst()) {
+                return null;
+            }
+            Transaction transaction = readTransaction(cursor);
+            transaction.setId(transactionId);
+            return transaction;
+        }
+    }
+
+    public boolean updateTransaction(Transaction transaction) {
+        ContentValues values = new ContentValues();
+        values.put(TransactionEntry.COLUMN_TITLE, transaction.getTitle());
+        values.put(TransactionEntry.COLUMN_AMOUNT, transaction.getAmount());
+        values.put(TransactionEntry.COLUMN_DATE, transaction.getDate());
+        values.put(TransactionEntry.COLUMN_LOCATION, transaction.getLocation());
+        values.put(TransactionEntry.COLUMN_NOTES, transaction.getNotes());
+        int updated = getWritableDatabase().update(
+                TransactionEntry.TABLE_NAME,
+                values,
+                TransactionEntry._ID + " = ? AND " + TransactionEntry.COLUMN_USER_ID + " = ?",
+                new String[]{String.valueOf(transaction.getId()),
+                        String.valueOf(transaction.getUserId())});
+        return updated == 1;
+    }
+
+    public boolean deleteTransaction(long transactionId, long userId) {
+        int deleted = getWritableDatabase().delete(
+                TransactionEntry.TABLE_NAME,
+                TransactionEntry._ID + " = ? AND " + TransactionEntry.COLUMN_USER_ID + " = ?",
+                new String[]{String.valueOf(transactionId), String.valueOf(userId)});
+        return deleted == 1;
     }
 
     public List<Transaction> getTransactions(long userId, String search, String type) {
@@ -153,19 +212,23 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 TransactionEntry.TABLE_NAME, null, selection,
                 selectionArgs.toArray(new String[0]), null, null, orderBy)) {
             while (cursor.moveToNext()) {
-                Transaction transaction = new Transaction(
-                        cursor.getLong(cursor.getColumnIndexOrThrow(TransactionEntry.COLUMN_USER_ID)),
-                        cursor.getString(cursor.getColumnIndexOrThrow(TransactionEntry.COLUMN_TYPE)),
-                        cursor.getString(cursor.getColumnIndexOrThrow(TransactionEntry.COLUMN_TITLE)),
-                        cursor.getDouble(cursor.getColumnIndexOrThrow(TransactionEntry.COLUMN_AMOUNT)),
-                        cursor.getString(cursor.getColumnIndexOrThrow(TransactionEntry.COLUMN_DATE)),
-                        cursor.getString(cursor.getColumnIndexOrThrow(TransactionEntry.COLUMN_LOCATION)),
-                        cursor.getString(cursor.getColumnIndexOrThrow(TransactionEntry.COLUMN_NOTES)));
+                Transaction transaction = readTransaction(cursor);
                 transaction.setId(cursor.getLong(cursor.getColumnIndexOrThrow(TransactionEntry._ID)));
                 transactions.add(transaction);
             }
         }
         return transactions;
+    }
+
+    private Transaction readTransaction(Cursor cursor) {
+        return new Transaction(
+                cursor.getLong(cursor.getColumnIndexOrThrow(TransactionEntry.COLUMN_USER_ID)),
+                cursor.getString(cursor.getColumnIndexOrThrow(TransactionEntry.COLUMN_TYPE)),
+                cursor.getString(cursor.getColumnIndexOrThrow(TransactionEntry.COLUMN_TITLE)),
+                cursor.getDouble(cursor.getColumnIndexOrThrow(TransactionEntry.COLUMN_AMOUNT)),
+                cursor.getString(cursor.getColumnIndexOrThrow(TransactionEntry.COLUMN_DATE)),
+                cursor.getString(cursor.getColumnIndexOrThrow(TransactionEntry.COLUMN_LOCATION)),
+                cursor.getString(cursor.getColumnIndexOrThrow(TransactionEntry.COLUMN_NOTES)));
     }
 
     /** Returns [income, expense, balance] for one user. */

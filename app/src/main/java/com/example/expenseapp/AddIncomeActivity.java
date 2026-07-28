@@ -2,12 +2,15 @@ package com.example.expenseapp;
 
 import android.content.Intent;
 import android.app.DatePickerDialog;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -25,6 +28,8 @@ public class AddIncomeActivity extends AppCompatActivity {
     private EditText dateEt;
     private EditText locationEt;
     private EditText notesEt;
+    private Button saveButton;
+    private long transactionId = -1;
     private final Calendar selectedDate = Calendar.getInstance();
 
     @Override
@@ -48,8 +53,13 @@ public class AddIncomeActivity extends AppCompatActivity {
         updateDateText();
 
         ImageView backBtn = findViewById(R.id.backBtn);
-        Button saveButton = findViewById(R.id.saveButton);
+        saveButton = findViewById(R.id.saveButton);
         BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
+
+        transactionId = getIntent().getLongExtra(AddExpenseActivity.EXTRA_TRANSACTION_ID, -1);
+        if (transactionId != -1) {
+            loadTransaction();
+        }
 
         bottomNav.setSelectedItemId(R.id.nav_add_income);
 
@@ -58,7 +68,8 @@ public class AddIncomeActivity extends AppCompatActivity {
         saveButton.setOnClickListener(v -> saveIncome());
         findViewById(R.id.saveIcon).setOnClickListener(v -> saveIncome());
         dateEt.setOnClickListener(v -> showDatePicker());
-        findViewById(R.id.targetBtn).setOnClickListener(v -> locationEt.requestFocus());
+        findViewById(R.id.targetBtn).setOnClickListener(
+                v -> LocationCaptureHelper.capture(this, locationEt));
 
         bottomNav.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
@@ -92,6 +103,29 @@ public class AddIncomeActivity extends AppCompatActivity {
     private void updateDateText() {
         dateEt.setText(new SimpleDateFormat("dd MMM yyyy", Locale.US)
                 .format(selectedDate.getTime()));
+    }
+
+    private void loadTransaction() {
+        Transaction transaction = dbHelper.getTransaction(transactionId, sessionManager.getUserId());
+        if (transaction == null || !TransactionContract.TransactionEntry.TYPE_INCOME
+                .equals(transaction.getType())) {
+            Toast.makeText(this, "Income not found", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+        sourceEt.setText(transaction.getTitle());
+        amountEt.setText(String.valueOf(transaction.getAmount()));
+        locationEt.setText(transaction.getLocation());
+        notesEt.setText(transaction.getNotes());
+        try {
+            selectedDate.setTime(new SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                    .parse(transaction.getDate()));
+            updateDateText();
+        } catch (Exception ignored) {
+            // Keep today's date if old data has an unexpected format.
+        }
+        ((TextView) findViewById(R.id.title)).setText(R.string.edit_income);
+        saveButton.setText(R.string.update_income);
     }
 
     private void saveIncome() {
@@ -128,12 +162,37 @@ public class AddIncomeActivity extends AppCompatActivity {
                 locationEt.getText().toString().trim(),
                 notesEt.getText().toString().trim());
 
+        if (transactionId != -1) {
+            transaction.setId(transactionId);
+            if (!dbHelper.updateTransaction(transaction)) {
+                Toast.makeText(this, "Could not update income", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Toast.makeText(this, R.string.transaction_updated, Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+
         if (dbHelper.insertTransaction(transaction) == -1) {
             Toast.makeText(this, "Could not save income", Toast.LENGTH_SHORT).show();
             return;
         }
         Toast.makeText(this, "Income saved successfully", Toast.LENGTH_SHORT).show();
         finish();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == LocationCaptureHelper.PERMISSION_REQUEST) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                LocationCaptureHelper.capture(this, locationEt);
+            } else {
+                Toast.makeText(this, R.string.location_permission_needed,
+                        Toast.LENGTH_LONG).show();
+            }
+        }
     }
 
     @Override
